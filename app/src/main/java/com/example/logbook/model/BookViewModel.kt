@@ -28,26 +28,13 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
     fun clearMessage() { _message.value = null }
 
     // INSERT
-    fun addBook(title: String, author: String, totalPages: Int?, status: String, isbn: String? = null, coverUrl: String? = null) {
-        val cleanTitle = title.trim()
-        val cleanAuthor = author.trim()
-        if (cleanTitle.isEmpty() || cleanAuthor.isEmpty()) {
-            _message.value = "Title and author are required"
-            return
-        }
-        viewModelScope.launch {
+    fun addBook(title: String, author: String, isbn: String, pages: String, status: String) {        viewModelScope.launch {
             _saving.value = true
             try {
-                dao.insert(
-                    Book(
-                        title = cleanTitle,
-                        author = cleanAuthor,
-                        totalPages = totalPages,
-                        status = status,
-                        isbn = isbn,
-                        coverUrl = coverUrl
-                    )
-                )
+                dao.insert(Book(
+                    title = cleanTitle, text = cleanText,
+                    category = cleanCategory
+                ))
                 _message.value = "Book added"
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -59,8 +46,10 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+
     // UPDATE
     fun updateBook(book: Book) {
+
         viewModelScope.launch {
             try {
                 dao.update(book)
@@ -87,4 +76,4 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 }
- }
+

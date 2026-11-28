@@ -21,14 +21,16 @@ import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import com.example.logbook.ui.theme.AppTheme
 import androidx.compose.ui.graphics.Color
-
+import com.example.logbook.model.BookViewModel
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.example.logbook.screens.LibraryScreen
 import com.example.logbook.screens.LogBookScreen
 import com.example.logbook.screens.StatsScreen
 import androidx.annotation.StringRes
-
+import androidx.compose.ui.text.font.FontWeight
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 
 class MainActivity : ComponentActivity() {
@@ -44,9 +46,26 @@ class MainActivity : ComponentActivity() {
 }
 
 @PreviewScreenSizes
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LogBookApp() {
+fun LogBookApp(viewModel: BookViewModel = viewModel()) {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.LOGBOOK) }
+    var title by rememberSaveable { mutableStateOf("") }
+    var author by rememberSaveable { mutableStateOf("") }
+    var isbn by rememberSaveable { mutableStateOf("") }
+    var pages by rememberSaveable { mutableStateOf("") }
+    var status by rememberSaveable { mutableStateOf("WANT_TO_READ") }
+    val saving by viewModel.saving.collectAsStateWithLifecycle()
+    val message by viewModel.message.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // Display feedback supplied by the ViewModel.
+    LaunchedEffect(message) {
+        message?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearMessage()
+        }
+    }
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {
@@ -66,15 +85,46 @@ fun LogBookApp() {
             }
         }
     ) {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            // Display the screen matching the selected destination.
+        Scaffold(modifier = Modifier.fillMaxSize(),
+                    snackbarHost = {
+                        SnackbarHost(snackbarHostState)
+                    },
+                    topBar = {CenterAlignedTopAppBar(
+                            title = {
+                                Text(
+                                text = stringResource(currentDestination.label),
+                                fontWeight = FontWeight.Bold
+                                ) },
+                            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                ),
+
+                            expandedHeight = 30.dp
+                                )
+                            } ){ innerPadding ->
+
             when (currentDestination) {
-
-                //In a when expression, the arrow means "if this value matches, execute the following code."
-
                 AppDestinations.LOGBOOK -> {
-                    LogBookScreen(modifier = Modifier.padding(innerPadding))
+                    LogBookScreen(                                 // NEW – pass state in
+                        title = title,
+                        author = author,
+                        isbn = isbn,
+                        pages = pages,
+                        status = status,
+                        onTitleChange = { title = it },
+                        onAuthorChange = { author = it },
+                        onIsbnChange = { isbn = it },
+                        onPagesChange = { pages = it },
+                        onStatusChange = { status = it },
+                        saving = saving,
+                        onSave = {
+                            viewModel.addBook(title, author, isbn, pages, status)
+                        },
+                        modifier = Modifier.padding(innerPadding)
+                    )
                 }
+
                 AppDestinations.LIBRARY -> {
                     LibraryScreen(modifier = Modifier.padding(innerPadding))
                 }
