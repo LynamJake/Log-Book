@@ -1,9 +1,27 @@
-package com.example.simplenotes.data
+package com.example.logbook.data
+import android.content.Context
 import androidx.room.Database
+import androidx.room.Room
 import androidx.room.RoomDatabase
 
-// Registers the table and provides its DAO.
-@Database(entities = [Note::class], version = 1, exportSchema = false)
+@Database(entities = [Book::class], version = 1, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
-    abstract fun noteDao(): NoteDao
+
+    abstract fun bookDao(): BookDao
+
+    companion object {
+        @Volatile
+        private var INSTANCE: AppDatabase? = null
+
+        // Returns one shared database instance for the whole app
+        fun getDatabase(context: Context): AppDatabase {
+            return INSTANCE ?: synchronized(this) {
+                Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDatabase::class.java,
+                    "logbook_db"
+                ).build().also { INSTANCE = it }
+            }
+        }
+    }
 }
