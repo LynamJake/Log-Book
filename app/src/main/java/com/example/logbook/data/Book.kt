@@ -10,12 +10,6 @@ data class Book(
     val title: String,
     val author: String,
     val genre: String? = null,
-    val totalPages: Int? = null,
-    val currentPage: Int = 0,
+    val pages: Int? = null,
     val status: String = "WANT_TO_READ",
-    val rating: Int? = null,
-    val review: String? = null,
-    val coverUrl: String? = null,
-    val dateFinished: Long? = null
-
 )

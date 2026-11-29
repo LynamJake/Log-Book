@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.logbook.model.BookViewModel
 
@@ -34,6 +35,8 @@ fun LogBookScreen(
     isbn: String,
     pages: String,
     status: String,
+    genre: String,
+    onGenreChange: (String) -> Unit,
     onTitleChange: (String) -> Unit,
     onAuthorChange: (String) -> Unit,
     onIsbnChange: (String) -> Unit,
@@ -46,7 +49,7 @@ fun LogBookScreen(
     LazyColumn(modifier.fillMaxSize().imePadding(),
         contentPadding = PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item { Text("Add a note", style = MaterialTheme.typography.headlineMedium) }
+        item { Text("Log a Book", style = MaterialTheme.typography.headlineMedium) }
         item { OutlinedTextField(isbn, onIsbnChange,
             label = { Text("ISBN") }, singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -63,22 +66,36 @@ fun LogBookScreen(
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )}
+        item { OutlinedTextField(genre, onGenreChange,
+            label = { Text("Genre") }, singleLine = true,
+            modifier = Modifier.fillMaxWidth()) }
         item{
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = status == "WANT_TO_READ",
                     onClick = {onStatusChange("WANT_TO_READ")},
-                    label = {Text("Want To Read")
-                    })
+                    label = {Text("Want To Read",modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                        maxLines = 1)
+                    },
+                    modifier = Modifier.weight(1f))
 
                 FilterChip(selected = status == "READING",
                     onClick = {onStatusChange("READING")},
-                    label = {Text("Currently Reading")
-                    })
+                    label = {Text("Currently Reading",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                        maxLines = 1)
+                    },
+                    modifier = Modifier.weight(1f))
 
                 FilterChip(selected = status == "READ",
                     onClick = {onStatusChange("READ")},
-                    label = {Text("Read")
-                    })
+                    label = {Text("Read",modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                        maxLines = 1)
+                    },
+                  modifier = Modifier.weight(1f))
 
             }
         }
@@ -86,6 +103,5 @@ fun LogBookScreen(
         item { Button(onClick = onSave, enabled = !saving) {
             Text(if (saving) "Saving…" else "Save book")
         } }
-        item { Text("Use Saved Notes to view or delete your books.") }
     }
 }

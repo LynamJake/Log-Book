@@ -28,14 +28,25 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
     fun clearMessage() { _message.value = null }
 
     // INSERT
-    fun addBook(title: String, author: String, isbn: String, pages: String, status: String) {        viewModelScope.launch {
-            _saving.value = true
+    fun addBook(title: String, author: String, isbn: String, pages: String, status: String, genre: String) {
+        if (_saving.value) return
+        // Trim input and require both a title and note text.
+        val cleanTitle = title.trim()
+        val cleanAuthor = author.trim()
+        val cleanISBN = isbn.trim().ifEmpty { null }
+        val cleanPages = pages.trim().toIntOrNull()
+        if (cleanTitle.isEmpty()) {
+            _message.value = "Please enter a title."
+            return
+        }
+        val cleanGenre = genre.trim()
+        _saving.value = true
+        // Room performs the suspend write without blocking the UI.
+        viewModelScope.launch {
             try {
-                dao.insert(Book(
-                    title = cleanTitle, text = cleanText,
-                    category = cleanCategory
-                ))
-                _message.value = "Book added"
+                dao.insert(Book(title = cleanTitle, author = cleanAuthor,
+                    isbn = cleanISBN, pages = cleanPages, genre = cleanGenre))
+                _message.value = "Book saved"
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -47,7 +58,7 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
     }
 
 
-    // UPDATE
+        // UPDATE
     fun updateBook(book: Book) {
 
         viewModelScope.launch {

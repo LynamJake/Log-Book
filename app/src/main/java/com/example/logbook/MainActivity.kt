@@ -53,6 +53,7 @@ fun LogBookApp(viewModel: BookViewModel = viewModel()) {
     var title by rememberSaveable { mutableStateOf("") }
     var author by rememberSaveable { mutableStateOf("") }
     var isbn by rememberSaveable { mutableStateOf("") }
+    var genre by rememberSaveable { mutableStateOf("") }
     var pages by rememberSaveable { mutableStateOf("") }
     var status by rememberSaveable { mutableStateOf("WANT_TO_READ") }
     val saving by viewModel.saving.collectAsStateWithLifecycle()
@@ -112,6 +113,8 @@ fun LogBookApp(viewModel: BookViewModel = viewModel()) {
                         isbn = isbn,
                         pages = pages,
                         status = status,
+                        genre = genre,
+                        onGenreChange = {genre = it },
                         onTitleChange = { title = it },
                         onAuthorChange = { author = it },
                         onIsbnChange = { isbn = it },
@@ -119,7 +122,7 @@ fun LogBookApp(viewModel: BookViewModel = viewModel()) {
                         onStatusChange = { status = it },
                         saving = saving,
                         onSave = {
-                            viewModel.addBook(title, author, isbn, pages, status)
+                            viewModel.addBook(title, author, isbn, pages, status, genre)
                         },
                         modifier = Modifier.padding(innerPadding)
                     )
