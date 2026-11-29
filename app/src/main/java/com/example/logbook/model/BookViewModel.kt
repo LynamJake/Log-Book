@@ -9,16 +9,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-// Handles validation and database actions for both screens.
 class BookViewModel(application: Application) : AndroidViewModel(application) {
     private val dao = AppDatabase.getDatabase(application).bookDao()
 
-    // SELECT – exposed to the screens
+    //select
     val allBooks: Flow<List<Book>> = dao.getAllBooks()
     fun booksByStatus(status: String): Flow<List<Book>> = dao.getBooksByStatus(status)
     fun getBook(id: Int): Flow<Book?> = dao.getBookById(id)
 
-    // Feedback for the UI (e.g. Snackbar / error text)
     private val _message = MutableStateFlow<String?>(null)
     val message = _message.asStateFlow()
 
@@ -28,24 +26,26 @@ class BookViewModel(application: Application) : AndroidViewModel(application) {
     fun clearMessage() { _message.value = null }
 
     // INSERT
-    fun addBook(title: String, author: String, isbn: String, pages: String, status: String, genre: String) {
+    fun addBook(title: String, author: String, isbn: String, pages: String, status: String, genre: String, rating: String, notes: String, currentPage: String) {
         if (_saving.value) return
-        // Trim input and require both a title and note text.
         val cleanTitle = title.trim()
         val cleanAuthor = author.trim()
         val cleanISBN = isbn.trim().ifEmpty { null }
         val cleanPages = pages.trim().toIntOrNull()
+        val cleanGenre = genre.trim().ifEmpty { null }
+        val cleanStatus = status
+        val cleanNotes = notes.trim().ifEmpty { null }
+        val cleanRating = rating.trim().toIntOrNull()?.takeIf { it in 1..5 }
+        val cleanCurrentPage = currentPage.trim().toIntOrNull()
         if (cleanTitle.isEmpty()) {
             _message.value = "Please enter a title."
             return
         }
-        val cleanGenre = genre.trim()
         _saving.value = true
-        // Room performs the suspend write without blocking the UI.
         viewModelScope.launch {
             try {
                 dao.insert(Book(title = cleanTitle, author = cleanAuthor,
-                    isbn = cleanISBN, pages = cleanPages, genre = cleanGenre))
+                    isbn = cleanISBN, pages = cleanPages, genre = cleanGenre, status = cleanStatus, rating = cleanRating, notes = cleanNotes, currentPage = cleanCurrentPage))
                 _message.value = "Book saved"
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e

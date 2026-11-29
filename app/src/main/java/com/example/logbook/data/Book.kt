@@ -11,5 +11,8 @@ data class Book(
     val author: String,
     val genre: String? = null,
     val pages: Int? = null,
-    val status: String = "WANT_TO_READ",
+    val status: String = "want to read",
+    val currentPage: Int? = null,
+    val rating: Int? = null,
+    val notes: String? = null,
 )
